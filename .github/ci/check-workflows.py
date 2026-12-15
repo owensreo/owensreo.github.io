@@ -10,14 +10,30 @@ import yaml
 def check(path, policy):
     workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
     expected = policy.get(path.name, {})
-    if workflow.get("on", {}).get("push") != expected.get("push") or (
-        ("push" in workflow["on"]) != ("push" in expected)
-    ):
-        raise ValueError(f"{path}: review push filters and update the policy")
-    for job_id, job in workflow["jobs"].items():
+    triggers = workflow.get("on", {})
+    if not isinstance(triggers, dict) or not triggers:
+        raise ValueError(f"{path}: expected an explicit event mapping")
+    # Keep event filters and schedules stable, without freezing dispatch form fields.
+    events = {k: v for k, v in triggers.items() if k != "workflow_dispatch"}
+    if events != expected.get("events", {}) or ("workflow_dispatch" in triggers) != expected.get("manual", False):
+        raise ValueError(f"{path}: review event or filter changes")
+    jobs = workflow["jobs"]
+    required = expected.get("jobs", {})
+    if set(required) != set(jobs):
+        raise ValueError(f"{path}: review job additions or removals")
+    for job_id, job in jobs.items():
         key = f"{path.name}/{job_id}"
-        if "runs-on" in job and "timeout-minutes" not in job and job_id not in expected.get("legacy_timeouts", []):
-            raise ValueError(f"{key}: missing timeout")
+        contract = required[job_id]
+        if job.get("if") != contract.get("if"):
+            raise ValueError(f"{key}: review execution conditions")
+        environment = job.get("environment")
+        name = environment.get("name") if isinstance(environment, dict) else environment
+        if name != contract.get("environment"):
+            raise ValueError(f"{key}: review deployment environment")
+        if "runs-on" in job:
+            timeout = job.get("timeout-minutes", "")
+            if not timeout.isdecimal() or not 0 < int(timeout) <= contract["max_minutes"]:
+                raise ValueError(f"{key}: timeout outside the reviewed limit")
         permissions = job.get("permissions", workflow.get("permissions"))
         if not isinstance(permissions, dict):
             raise ValueError(f"{key}: require explicit scoped permissions")

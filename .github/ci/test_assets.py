@@ -24,3 +24,24 @@ class PublishedAssets(unittest.TestCase):
             self.assertFalse(matches(root, read))
             del live["assets/app.js"]
             self.assertFalse(matches(root, read))
+
+    def test_scheduled_recovery_checks_visitor_route_even_with_matching_digest(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "site.sha256").write_bytes(b"same")
+            (root / "123").mkdir()
+            page = b"<html>new</html>"
+            (root / "123/index.html").write_bytes(page)
+            live = {"site.sha256": b"same", "123/index.html": page}
+
+            def read(path, limit):
+                if path not in live:
+                    raise FileNotFoundError(path)
+                return live[path]
+
+            self.assertFalse(matches(root, read))
+            for value in (b"<html>old</html>", b"corrupt", b""):
+                live["123/"] = value
+                self.assertFalse(matches(root, read))
+            live["123/"] = page
+            self.assertTrue(matches(root, read))

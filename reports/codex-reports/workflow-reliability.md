@@ -28,3 +28,9 @@ The staged diff passed whitespace checks. GitHub checks and post-merge execution
 Grant Actions read access only to deployment. Poll this run for the expected nonempty, unexpired artifact instead of sleeping a fixed interval. Fail before deployment on unavailable content. Local lint and five readiness cases passed.
 
 The staged diff passed whitespace checks. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.
+
+## Include visitor-facing HTML in scheduled dashboard recovery · December 15, 2026
+
+Compare each staged index with its live directory URL before skipping publication. Keep the briefing exclusion and post-deployment checks. Tested missing, stale, corrupt, empty and matching pages, plus eleven workflow policy regressions. No production fault injection.
+
+The staged diff passed whitespace checks. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.

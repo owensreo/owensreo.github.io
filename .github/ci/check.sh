@@ -11,3 +11,4 @@ tar -xzf "$work/lint.tgz" -C "$work" actionlint
 python3 -m venv "$work/env"
 "$work/env/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: PyYAML==6.0.3
 "$work/env/bin/python" .github/ci/check-workflows.py
+"$work/env/bin/python" .github/ci/test_contracts.py
