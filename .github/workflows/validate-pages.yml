@@ -3,8 +3,8 @@ name: Validate Pages workflow
 on:
   pull_request:
     paths:
-      - ".github/workflows/refresh-and-deploy.yml"
-      - ".github/workflows/validate-pages.yml"
+      - ".github/workflows/**"
+      - ".github/ci/**"
 
 permissions:
   contents: read
@@ -17,6 +17,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Check workflow contracts
+        if: github.event_name == 'pull_request'
+        run: bash .github/ci/check.sh
+
+      - name: Test missing and corrupt assets
+        run: python3 -m unittest discover -s .github/ci -v
       - name: Validate Web Vitals publishing contract
         shell: bash
         run: |
