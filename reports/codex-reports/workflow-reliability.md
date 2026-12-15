@@ -22,3 +22,9 @@ The staged diff passed whitespace checks. GitHub checks and post-merge execution
 Check published dependencies on digest matches and after deployments. Retry transient asset errors, republish on a scheduled mismatch and preserve the private briefing exclusion. Validate upload ID and allow ten seconds for artifact indexing. Local tests detected a missing and a corrupt script even with a matching digest. The existing public dashboard assets passed comparison. The indexing delay cannot guarantee API availability. Added read-only PR checks for workflow syntax, action pins, timeouts, writes, error suppression and push filters.
 
 The staged diff passed whitespace checks. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.
+
+## Wait for the exact Pages artifact before deployment · December 15, 2026
+
+Grant Actions read access only to deployment. Poll this run for the expected nonempty, unexpired artifact instead of sleeping a fixed interval. Fail before deployment on unavailable content. Local lint and five readiness cases passed.
+
+The staged diff passed whitespace checks. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.

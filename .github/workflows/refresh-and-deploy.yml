@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 env:
   NORTHSTAR_PAGES_PATH: 2fa5556c815c8c06
@@ -22,6 +20,11 @@ concurrency:
 
 jobs:
   refresh-deploy:
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -87,15 +90,26 @@ jobs:
         with:
           path: _pages-site
 
-      - name: Validate upload and allow for artifact indexing
+      - name: Wait for the uploaded Pages artifact
         if: steps.content.outputs.unchanged != 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
         run: |
           set -euo pipefail
           [[ $ARTIFACT_ID =~ ^[1-9][0-9]*$ ]]
-          # The Pages API can lag a successful upload. Do not dispatch a second deployment.
-          sleep 10
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages"
+          for delay in 1 2 4 8 15 0; do
+            if timeout 10s gh api "$endpoint" |
+              jq -e --arg id "$ARTIFACT_ID" 'any(.artifacts[];
+                (.id | tostring) == $id and .name == "github-pages" and
+                .expired == false and .size_in_bytes > 0)' >/dev/null; then
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          echo "::error::The uploaded Pages artifact is unavailable for this run."
+          exit 1
 
       - name: Deploy to GitHub Pages
         if: steps.content.outputs.unchanged != 'true'
