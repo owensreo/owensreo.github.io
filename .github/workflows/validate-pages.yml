@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   validate:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -25,3 +26,7 @@ jobs:
           grep -F 'ssh-key:' "$workflow"
           grep -F 'TAILSCALE_POLICY_DEPLOY_KEY' "$workflow"
           grep -F '_pages-site/31266633' "$workflow"
+          grep -F 'contents: read' "$workflow"
+          if grep -Eq 'git push|cp -R analytics-pages/data|/api/ai/briefing' "$workflow"; then exit 1; fi
+          test ! -e analytics-pages/data/ai-briefing.json
+          node --check analytics-pages/assets/nexus-operations-ai.js
