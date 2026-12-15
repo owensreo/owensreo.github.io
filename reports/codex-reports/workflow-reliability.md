@@ -16,3 +16,9 @@ Workflow syntax and staged diff checks passed. GitHub checks and post-merge exec
 Check the assembled site digest hourly, including external Web Vitals assets. Skip upload and deployment on scheduled matches while still verifying all six routes and the briefing exclusion. Push and dispatch continue to deploy.
 
 The staged diff passed whitespace checks. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.
+
+## Verify dashboard supporting assets before skipping a deployment · December 15, 2026
+
+Check published dependencies on digest matches and after deployments. Retry transient asset errors, republish on a scheduled mismatch and preserve the private briefing exclusion. Validate upload ID and allow ten seconds for artifact indexing. Local tests detected a missing and a corrupt script even with a matching digest. The existing public dashboard assets passed comparison. The indexing delay cannot guarantee API availability. Added read-only PR checks for workflow syntax, action pins, timeouts, writes, error suppression and push filters.
+
+The staged diff passed whitespace checks. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.

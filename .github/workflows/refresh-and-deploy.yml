@@ -5,7 +5,7 @@ on:
     - cron: "23 * * * *"
   push:
     branches: [main]
-    paths: ["analytics-pages/**", "northstar-pwa/**", ".github/workflows/refresh-and-deploy.yml"]
+    paths: [".github/ci/assets.py", "analytics-pages/**", "northstar-pwa/**", ".github/workflows/refresh-and-deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -75,15 +75,27 @@ jobs:
           cp "$RUNNER_TEMP/digest" site.sha256
           if [[ $GITHUB_EVENT_NAME == schedule ]] &&
             curl -fsS --max-time 15 "https://owensreo.github.io/site.sha256?run=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/live-digest" &&
-            cmp -s site.sha256 "$RUNNER_TEMP/live-digest"; then
+            cmp -s site.sha256 "$RUNNER_TEMP/live-digest" &&
+            python3 "$GITHUB_WORKSPACE/.github/ci/assets.py" .; then
             echo "unchanged=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Upload Pages artifact
         if: steps.content.outputs.unchanged != 'true'
+        id: upload
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _pages-site
+
+      - name: Validate upload and allow for artifact indexing
+        if: steps.content.outputs.unchanged != 'true'
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          [[ $ARTIFACT_ID =~ ^[1-9][0-9]*$ ]]
+          # The Pages API can lag a successful upload. Do not dispatch a second deployment.
+          sleep 10
 
       - name: Deploy to GitHub Pages
         if: steps.content.outputs.unchanged != 'true'
@@ -100,5 +112,8 @@ jobs:
             curl -fsS --retry 3 --max-time 15 "$base/$route/?run=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/page"
             cmp -s "$RUNNER_TEMP/page" "_pages-site/$route/index.html"
           done
+          if [[ "${{ steps.content.outputs.unchanged }}" != true ]]; then
+            python3 .github/ci/assets.py _pages-site
+          fi
           status=$(curl -sSI --max-time 15 -o /dev/null -w '%{http_code}' "$base/694331/data/ai-briefing.json?run=$GITHUB_RUN_ID")
           [[ $status == 404 ]]
