@@ -2,7 +2,7 @@ name: Refresh and deploy dashboard sites
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "23 * * * *"
   push:
     branches: [main]
     paths: ["analytics-pages/**", "northstar-pwa/**", ".github/workflows/refresh-and-deploy.yml"]
@@ -66,17 +66,32 @@ jobs:
           test -z "$(find _pages-site -name ai-briefing.json -print -quit)"
           test -z "$(find _pages-site -type l -print -quit)"
 
+      - name: Check for an unchanged scheduled build
+        id: content
+        working-directory: _pages-site
+        run: |
+          set -euo pipefail
+          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/digest"
+          cp "$RUNNER_TEMP/digest" site.sha256
+          if [[ $GITHUB_EVENT_NAME == schedule ]] &&
+            curl -fsS --max-time 15 "https://owensreo.github.io/site.sha256?run=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/live-digest" &&
+            cmp -s site.sha256 "$RUNNER_TEMP/live-digest"; then
+            echo "unchanged=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload Pages artifact
+        if: steps.content.outputs.unchanged != 'true'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _pages-site
 
       - name: Deploy to GitHub Pages
+        if: steps.content.outputs.unchanged != 'true'
         id: deploy
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
       - name: Verify published dashboards
         env:
-          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+          PAGE_URL: ${{ steps.deploy.outputs.page_url || 'https://owensreo.github.io' }}
         run: |
           set -euo pipefail
           base="${PAGE_URL%/}"

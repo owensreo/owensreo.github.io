@@ -10,3 +10,9 @@ Workflow syntax and staged diff checks passed. GitHub checks and post-merge exec
 After repeated checkout proxy failures, move only the dashboard job to GitHub-hosted Ubuntu. Keep the existing source key, Pages environment and public route checks. Verify removal after deployment.
 
 Workflow syntax and staged diff checks passed. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.
+
+## Skip unchanged hourly dashboard publications · December 15, 2026
+
+Check the assembled site digest hourly, including external Web Vitals assets. Skip upload and deployment on scheduled matches while still verifying all six routes and the briefing exclusion. Push and dispatch continue to deploy.
+
+The staged diff passed whitespace checks. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.
