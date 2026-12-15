@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   refresh-deploy:
-    runs-on: northstar-runner
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
     timeout-minutes: 10
