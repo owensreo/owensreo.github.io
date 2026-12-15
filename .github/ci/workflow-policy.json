@@ -1,21 +1,50 @@
 {
   "refresh-and-deploy.yml": {
-    "push": {
-      "branches": [
-        "main"
-      ],
-      "paths": [
-        ".github/ci/assets.py",
-        "analytics-pages/**",
-        "northstar-pwa/**",
-        ".github/workflows/refresh-and-deploy.yml"
-      ]
-    },
     "write": {
       "refresh-deploy": [
         "id-token",
         "pages"
       ]
+    },
+    "events": {
+      "schedule": [
+        {
+          "cron": "23 * * * *"
+        }
+      ],
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          ".github/ci/assets.py",
+          "analytics-pages/**",
+          "northstar-pwa/**",
+          ".github/workflows/refresh-and-deploy.yml"
+        ]
+      }
+    },
+    "manual": true,
+    "jobs": {
+      "refresh-deploy": {
+        "max_minutes": 10,
+        "environment": "github-pages"
+      }
+    }
+  },
+  "validate-pages.yml": {
+    "events": {
+      "pull_request": {
+        "paths": [
+          ".github/workflows/**",
+          ".github/ci/**"
+        ]
+      }
+    },
+    "jobs": {
+      "validate": {
+        "max_minutes": 5
+      }
     }
   }
 }
