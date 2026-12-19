@@ -44,5 +44,21 @@ class WorkflowContracts(unittest.TestCase):
                         check(file, policy)
 
 
+
+    def test_deployment_cancellation(self):
+        import yaml
+        policy = json.loads(Path(".github/ci/workflow-policy.json").read_text())
+        for name in ['refresh-and-deploy.yml']:
+            path = Path(".github/workflows") / name
+            check(path, policy)
+            source = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+            source["concurrency"]["cancel-in-progress"] = "true"
+            with TemporaryDirectory() as tmp:
+                file = Path(tmp, name)
+                file.write_text(json.dumps(source))
+                with self.assertRaisesRegex(ValueError, "Active Pages"):
+                    check(file, policy)
+
+
 if __name__ == "__main__":
     unittest.main()

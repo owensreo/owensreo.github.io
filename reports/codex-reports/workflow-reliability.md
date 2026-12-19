@@ -34,3 +34,10 @@ The staged diff passed whitespace checks. GitHub checks and post-merge execution
 Compare each staged index with its live directory URL before skipping publication. Keep the briefing exclusion and post-deployment checks. Tested missing, stale, corrupt, empty and matching pages, plus eleven workflow policy regressions. No production fault injection.
 
 The staged diff passed whitespace checks. GitHub checks and post-merge execution remain separate evidence. Roll back through a reviewed PR while preserving security restrictions.
+
+## Protect active Pages deployments from cancellation · December 18, 2026
+
+Serialize production deployments. Only superseded pull request checks can cancel. Keep existing triggers, artifact checks and live verification.
+
+Workflow lint, cancellation regression and dashboard asset tests passed locally. GitHub results are tracked on the associated PR.
+Revert through a signed PR if necessary. No live failure injection or credential rotation was performed.
